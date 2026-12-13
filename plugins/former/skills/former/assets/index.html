@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1e1d">
+<title>Former</title>
+<meta name="claude:search" content="Former is an inbox of question forms that AI agents send for a person to answer, searchable and linked back to the chat that asked. Each form is one quiet column of question cards with choices, scales, text, notes, attachments, follow-ups and an Ask Claude chat in every card. Forms can get a public link through the Former connector, with response totals, a CSV download and a plan card showing usage and an upgrade. Visitors see a landing page that points them to Make your own. Like Google Forms or Tally, built for agent questionnaires.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet, exact, warm: a tool that feels like Claude itself
+   IDEA a reply sheet: each agent question is a card you answer the way you'd answer Claude
+   PICTURE the live form: one column of cards, choice rows, a clay progress line under a frosted header
+   COLOUR ivory ground, white cards, near-black ink, clay accent, oat for quiet fills; warm charcoal at night
+   TYPE Source Serif 4 for titles and questions, Inter for everything you touch
+   LAYOUT inbox: list with composer beside it; form: one 720px column; phone: stacked, header pinned */
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1d);--card:light-dark(#ffffff,#262624);--ink:light-dark(#141413,#f5f4ed);--mute:light-dark(#6b6a64,#a6a39a);--line:light-dark(rgba(20,20,19,.1),rgba(255,255,255,.09));--line2:light-dark(rgba(20,20,19,.18),rgba(255,255,255,.16));--oat:light-dark(#f0eee6,#30302e);--clay:#d97757;--clayInk:light-dark(#b9532f,#e8916f);--wash:light-dark(rgba(217,119,87,.07),rgba(217,119,87,.12));--sh:light-dark(0 1px 2px rgba(20,20,19,.04),0 1px 2px rgba(0,0,0,.3));--sh2:light-dark(0 4px 24px rgba(20,20,19,.06),0 4px 24px rgba(0,0,0,.35));--e:cubic-bezier(.23,1,.32,1);--serif:"Source Serif 4",Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+input,textarea{font-size:16px}
+button,a,label{touch-action:manipulation}
+button,.btn{user-select:none;-webkit-user-select:none}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.inbox.fresh .seg,.inbox.fresh #srch,.inbox.fresh #rows{display:none}
+.fresh-card{margin-top:22px;padding:clamp(22px,4vw,36px);border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;gap:22px;grid-template-columns:minmax(0,1fr) 200px;align-items:center}
+@media(max-width:640px){.fresh-card{grid-template-columns:minmax(0,1fr)}.pho{display:none}}
+.fresh-card h2{font-size:clamp(22px,3vw,28px);line-height:1.15;text-wrap:balance}
+.fresh-card p{color:var(--mute);margin:8px 0 18px}
+.fresh-card small{display:block;margin-top:14px;color:var(--mute);font-size:13px}
+.fresh-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mkpill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 6px 0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);font:13px ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;white-space:nowrap}
+.mkpill span{font:500 12px var(--sans);color:var(--mute);padding:2px 6px;border-radius:5px;background:var(--oat)}
+.linkish{border:0;background:none;padding:0;color:var(--clayInk);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.cc{margin-top:10px;font-size:13px;color:var(--mute)}.cc summary{cursor:pointer}
+.cc code{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--oat);white-space:nowrap;overflow-x:auto}
+.pho{justify-self:center;width:176px;border-radius:22px;background:var(--bg);border:1px solid var(--line2);padding:14px 12px;display:grid;gap:8px}
+.pho b{font:500 13px var(--serif)}
+.pho-o{height:30px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;padding:0 8px;gap:6px;font-size:11px;color:var(--mute)}
+.pho-o i{width:10px;height:10px;border-radius:50%;border:1px solid currentColor}
+.pho-o.on{border-color:var(--clay);background:var(--wash);color:var(--ink)}.pho-o.on i{background:var(--clay);border-color:var(--clay)}
+.pho-go{justify-content:center;background:var(--ink);color:var(--bg);border:0}
+</style>
+</head>
+<body>
+<style>
+.hd{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.hd .in{max-width:1080px;margin:0 auto;height:56px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
+.brand .mk{width:26px;height:26px;border-radius:8px;background:var(--clay);display:grid;place-items:center;color:#fff}
+.brand .mk svg{width:15px;height:15px}
+.crumb{color:var(--mute);font-weight:500}
+.hr{margin-left:auto;display:flex;align-items:center;gap:10px}
+#saved{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:5px;transition:opacity .2s ease}
+.pl{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.pl i{display:block;height:100%;width:0;background:var(--clay);transition:width .5s var(--e)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:500;font-size:14px;cursor:pointer;transition:transform .16s var(--e),opacity .2s ease,background-color .15s ease}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn.clay{background:var(--clay);color:#fff}
+.btn.gh{background:transparent;color:var(--mute);padding:0 12px;min-height:44px}
+.btn.gh.on{color:var(--clayInk)}
+.btn.soft{background:var(--oat);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.btn:not(:disabled):hover{opacity:.88}.btn.gh:hover{color:var(--ink);opacity:1;background:var(--oat)}.btn.soft:hover{opacity:1;background:var(--line2)}}
+</style>
+<header class="hd"><div class="in"><claude-header><a class="brand" href="#inbox"><span class="mk"><svg class="i" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg></span>Former</a></claude-header><div class="hr" id="hr"><span id="saved"></span></div></div><div class="pl"><i id="trk"></i></div></header>
+<style>
+main{padding:28px max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.inbox{max-width:1080px;margin:0 auto;display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.inbox{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
+.lede h1{font-size:clamp(30px,4.5vw,40px);line-height:1.1;text-wrap:balance}
+.lede p{color:var(--mute);margin:6px 0 0}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--oat);margin:20px 0 14px}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:34px;padding:0 14px;font-size:13px;font-weight:500;color:var(--mute);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.seg b{font-weight:500;opacity:.6;margin-left:4px}
+.rows{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;transition:transform .16s var(--e),border-color .15s ease}
+.row:active{transform:scale(.99)}
+@media (hover:hover) and (pointer:fine){.row:hover{border-color:var(--line2)}}
+.row .tx{flex:1}
+.row h3{font-size:17px;line-height:1.3}
+.row p{margin:3px 0 0;color:var(--mute);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line2)}
+.dot.open{background:var(--clay);box-shadow:0 0 0 4px var(--wash)}
+.chev{color:var(--mute)}
+.empty{padding:36px 24px;border-radius:14px;border:1px dashed var(--line2);color:var(--mute);text-align:center}
+.side{display:grid;gap:14px}
+.comp{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh2);padding:6px 6px 8px}
+.comp h2{font-size:18px;padding:12px 12px 2px}
+.comp p{color:var(--mute);font-size:13px;margin:0;padding:0 12px 6px}
+.comp textarea{display:block;width:100%;min-height:140px;max-height:320px;resize:vertical;border:0;background:transparent;padding:10px 12px;outline:none;line-height:1.5}
+.comp .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px}
+.comp .ft span{font-size:12px;color:var(--mute);padding-left:6px}
+details.ag{background:var(--card);border:1px solid var(--line);border-radius:14px}
+details.ag summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px;font-weight:500;min-height:48px}
+details.ag summary::-webkit-details-marker{display:none}
+details.ag summary .chev{margin-left:auto;transition:transform .2s var(--e)}
+details.ag[open] summary .chev{transform:rotate(90deg)}
+details.ag .bd{padding:0 16px 16px}
+details.ag .bd p{color:var(--mute);font-size:13px;margin:0 0 10px}
+pre{margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--oat);font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;overscroll-behavior:contain}
+</style>
+<main id="app"><p style="color:var(--mute);max-width:720px;margin:0 auto">Loading forms…</p></main>
+<style>
+.form{max-width:720px;margin:0 auto}
+.fh .ag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);background:var(--oat);border-radius:999px;padding:4px 10px 4px 8px}
+.fh h1{font-size:clamp(28px,4.4vw,38px);line-height:1.12;margin:14px 0 8px;text-wrap:balance}
+.fh .meta{font-size:13px;color:var(--mute);display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center}
+.fh .meta button{border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;padding:0;min-height:32px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.ctx{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:var(--oat);color:var(--ink);font-size:14.5px;white-space:pre-wrap}
+.qs{display:grid;gap:12px;margin-top:28px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:20px 20px 10px;transition:border-color .2s ease,box-shadow .2s ease}
+.q.in{animation:rise .42s var(--e) both}
+.q.miss{border-color:var(--clay);box-shadow:0 0 0 3px var(--wash)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.qh{display:flex;gap:12px}
+.num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--oat);color:var(--mute);margin-top:1px;transition:background-color .2s ease,color .2s ease}
+.q.done .num{background:var(--clay);color:#fff}
+.q h3{font-size:19px;line-height:1.35}
+.why{color:var(--mute);font-size:14px;margin:5px 0 0}
+.tag{font-size:12px;color:var(--mute);margin:0 0 4px}
+.opts{display:grid;gap:6px;margin:16px 0 0}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,transform .16s var(--e)}
+.opt:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.opt:hover{border-color:var(--line2);background:color-mix(in srgb,var(--oat) 50%,transparent)}}
+.opt.on{border-color:var(--clay);background:var(--wash)}
+.ind{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;color:#fff;transition:background-color .15s ease,border-color .15s ease}
+.ind.sq{border-radius:6px}
+.ind svg{width:12px;height:12px;stroke-width:2.4;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .22s var(--e)}
+.on .ind{background:var(--clay);border-color:var(--clay)}
+.on .ind svg{stroke-dashoffset:0}
+.ol{display:grid;gap:1px}
+.ol b{font-weight:500}
+.ol small{color:var(--mute);font-size:13.5px}
+.pick{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--clayInk);margin-left:8px;white-space:nowrap}
+.pick svg{width:12px;height:12px}
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--oat);margin-top:16px}
+.scale .opt{justify-content:center;border:0;padding:10px 0;font-weight:500;border-radius:9px}
+.scale .opt.on{background:var(--card);color:var(--clayInk);box-shadow:var(--sh)}
+.scale .ind{display:none}
+.fld{display:block;width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:11px 14px;transition:border-color .15s ease;resize:vertical}
+.fld:focus{outline:none;border-color:var(--clay)}
+.acts{display:flex;align-items:center;gap:2px;margin:10px -8px 0;flex-wrap:wrap}
+.acts .sp{flex:1}
+.files{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.file{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 4px;border-radius:10px;background:var(--oat);font-size:13px}
+.file img{width:36px;height:36px;object-fit:cover;border-radius:7px}
+.file a{text-decoration:none;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+.file button{border:0;background:none;color:var(--mute);cursor:pointer;width:32px;height:32px;display:grid;place-items:center}
+.chat{border-top:1px solid var(--line);margin:8px -20px 0;padding:16px 20px 12px;display:grid;gap:12px;animation:rise .3s var(--e) both}
+.m{margin:0;white-space:pre-wrap;font-size:15px;line-height:1.6}
+.m.user{justify-self:end;max-width:85%;background:var(--oat);padding:9px 14px;border-radius:16px 16px 4px 16px}
+.m.asst{font-family:var(--serif);font-size:16px}
+.m.wait{color:var(--mute);font-family:var(--sans);font-size:14px}
+.m.wait::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--clay);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.cin{display:flex;align-items:flex-end;gap:6px;border:1px solid var(--line2);border-radius:20px;padding:4px 4px 4px 14px;background:var(--bg);transition:border-color .15s ease}
+.cin:focus-within{border-color:var(--clay)}
+.cin input{flex:1;border:0;background:transparent;outline:none;min-height:36px;padding:0}
+.send{width:36px;height:36px;border-radius:50%;border:0;background:var(--clay);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .16s var(--e),opacity .2s ease}
+.send:active{transform:scale(.92)}
+.send:disabled{opacity:.3}
+.done-box{margin-top:24px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);animation:rise .4s var(--e) both}
+.done-box .ok{width:36px;height:36px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;margin-bottom:12px}
+.done-box h2{font-size:22px}
+.done-box p{color:var(--mute);margin:4px 0 0;font-size:14px}
+.sum{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--oat);white-space:pre-wrap;font-family:var(--serif);font-size:15.5px}
+.done-box .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.done-box details{margin-top:14px}
+.done-box summary{cursor:pointer;color:var(--mute);font-size:13px;min-height:32px}
+.foot{display:flex;justify-content:flex-end;margin-top:20px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.links .btn{text-decoration:none}
+.m.asst code,.m.asst pre{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--oat);border-radius:6px}
+.m.asst code{padding:1px 5px}.m.asst pre{padding:10px 12px;margin:6px 0;white-space:pre-wrap;max-height:none}
+.srch{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:0 0 10px}
+.srch:focus{outline:none;border-color:var(--clay)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.chips span{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:var(--oat);border-radius:999px;padding:3px 4px 3px 10px}
+.chips button{border:0;background:none;color:var(--mute);width:28px;height:28px;display:grid;place-items:center;cursor:pointer}
+.cta{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cta h2{font-size:17px;margin-bottom:4px}.cta p{color:var(--mute);font-size:13px;margin:0 0 10px}
+.cta pre{margin-bottom:10px}
+.pub{margin-top:16px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.pub h2{font-size:17px}.pub p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.pub .url{display:block;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--oat);font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;text-decoration:none}
+.pub .links{margin-top:10px}
+.badge{font:500 12px var(--sans);letter-spacing:0;background:var(--wash);color:var(--clayInk);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.rep{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:10px}.rep p{margin:2px 0 0}.rep .links{margin-top:8px}
+.plan .bar{margin-top:10px}.plan .links{margin-top:12px}
+.tally h3 small{font:400 12px var(--sans);letter-spacing:0;color:var(--mute);margin-left:8px}
+.tally{display:grid;gap:14px;margin-top:14px}
+.tally h3{font-size:15px;margin-bottom:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px;margin-top:4px}
+.bar i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--oat);overflow:hidden}.bar i b{display:block;height:100%;background:var(--clay);border-radius:9px}
+.bar span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+.texts{display:grid;gap:6px;margin:6px 0 0;padding:0;list-style:none}.texts li{padding:8px 12px;border-radius:10px;background:var(--oat);font-size:14px;white-space:pre-wrap}
+.land{max-width:1080px;margin:0 auto;display:grid;gap:40px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:880px){.land{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-top:24px}}
+.land h1{font-size:clamp(36px,5.5vw,56px);line-height:1.05;text-wrap:balance}
+.land .sub{font-size:17px;color:var(--mute);margin:14px 0 24px;max-width:34em}
+.land .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.land .go .btn{min-height:48px;padding:0 22px;font-size:15px}
+.steps{margin:32px 0 0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;counter-increment:s}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--oat);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.steps b{display:block;font-weight:500}.steps span{color:var(--mute);font-size:14px}
+.steps code{font:13px ui-monospace,Menlo,monospace;background:var(--oat);border-radius:5px;padding:1px 5px}
+.demo{position:relative}
+.demo .q{box-shadow:var(--sh2)}
+.demo .lbl{font-size:12px;color:var(--mute);margin:10px 2px 0}
+.fine{font-size:13px;color:var(--mute);margin-top:16px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:var(--sh2);transition:opacity .2s ease,transform .3s var(--e);max-width:calc(100% - 32px)}
+.toast.off{opacity:0;transform:translate(-50%,8px);pointer-events:none}
+@media(max-width:600px){main{padding-top:20px}.q{padding:16px 16px 8px}.chat{margin:8px -16px 0;padding:14px 16px 10px}.q h3{font-size:18px}}
+</style>
+<div class="toast off" id="toast" role="status"></div>
+<script>
+{
+const byId=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const nice=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?/.exec(s||'');if(!m)return '';const d=new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+(m[4]?' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'')};
+const ic=(d,c='i')=>`<svg class="${c}" viewBox="0 0 16 16">${d}</svg>`;
+const I={check:ic('<path d="M3.5 8.5l3 3 6-7"/>'),spark:ic('<path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.4 3.4l2.1 2.1M10.5 10.5l2.1 2.1M3.4 12.6l2.1-2.1M10.5 5.5l2.1-2.1"/>'),clip:ic('<path d="M13 7.5l-5.2 5.2a3 3 0 01-4.3-4.3L9 3a2 2 0 012.8 2.8L6.4 11.2a1 1 0 01-1.4-1.4l4.6-4.6"/>'),pen:ic('<path d="M10.5 2.5l3 3L6 13H3v-3z"/>'),up:ic('<path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/>'),chev:ic('<path d="M6 3.5L10.5 8 6 12.5"/>','i chev'),x:ic('<path d="M4 4l8 8M12 4l-8 8"/>'),bot:ic('<rect x="2.5" y="4.5" width="11" height="8" rx="2.5"/><path d="M8 2v2.5M6 8.5h.01M10 8.5h.01"/>')};
+const st={db:null,sample:null,assets:null,forms:[],loaded:false,tab:'open',fid:null,form:null,A:{},submitted:false,submittedAt:'',summary:'',ansLoaded:false,ansErr:'',open:{},notes:{},busy:{},miss:new Set(),gsrc:'',gimgs:[],q:''};
+const canBuild=()=>!!(st.sample&&!st.busy.gen&&(st.gsrc.trim()||st.gimgs.length));
+const app=byId('app'),hr=byId('hr');
+let tT;const toast=t=>{const e=byId('toast');e.textContent=t;e.classList.remove('off');clearTimeout(tT);tT=setTimeout(()=>e.classList.add('off'),3200)};
+const setSaved=t=>{const e=byId('saved');if(e)e.innerHTML=t==='Saved'?I.check+'Saved':esc(t)};
+
+const PROTOCOL=()=>`Former protocol. The Former skill does all of this.
+Artifact: this page, titled "Former". Find it with your
+artifact tools: its db document meta/app has app "former".
+
+1. Ask: db_write op "set" at path forms/<id>
+   (id: lowercase letters, digits, hyphens)
+   {"id":"<id>","title":"...","agent":"<your name>",
+    "context":"what you are building and why you ask",
+    "status":"open","created":"YYYY-MM-DD HH:MM",
+    "session":"short name of your chat or task",
+    "chatUrl":"https://claude.ai/chat/<id> if you know it",
+    "questions":[{
+      "id":"q1",
+      "type":"single|multi|text|scale|file",
+      "prompt":"...","why":"what this decides",
+      "options":[{"label":"...","detail":"...","recommended":true}],
+      "allowOther":true,"required":true,
+      "min":1,"max":5,
+      "showIf":{"q":"q1","in":["label"]}}]}
+
+2. Wait: db_get answers/<id>. Done when "submitted" is true.
+   To change a form later, db_get it first and pass ifVersion.
+   answers[qid] = {choice:[labels], other, text, note,
+   files:[{id,name}], chat:[{role,content}]}
+   "summary" holds the person's decision brief if made.
+   Read an attached file with read_asset and its id.
+
+Tell the person the form is waiting in Former.`;
+
+/* helpers */
+const qsOf=()=>st.form?.questions||[];
+const qBy=id=>qsOf().find(x=>x.id===id);
+const ansText=q=>{const a=st.A[q.id]||{};return [...(a.choice||[]),a.other&&('Other: '+a.other),a.text].filter(Boolean).join('; ')};
+const answered=q=>{const a=st.A[q.id]||{};return !!((a.choice&&a.choice.length)||(a.other||'').trim()||(a.text||'').trim()||(q.type==='file'&&a.files&&a.files.length))};
+const req=q=>q.required===true||(q.required!==false&&q.type!=='text');
+const visible=(q,n=0)=>{if(!q.showIf)return true;if(n>20)return false;const p=qBy(q.showIf.q);if(!p||!visible(p,n+1))return false;const v=(st.A[p.id]||{}).choice||[];return (q.showIf.in||[]).some(x=>v.includes(x))};
+const visQs=()=>qsOf().filter(q=>visible(q));
+const range=(a,b)=>{const r=[];for(let i=a;i<=b&&r.length<11;i++)r.push(i);return r};
+const A=qid=>st.A[qid]||(st.A[qid]={});
+const mdx=t=>esc(t).replace(/```\w*\n?([\s\S]*?)```/g,'<pre>$1</pre>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/gm,'$1<i>$2</i>').replace(/^#{1,4} (.+)$/gm,'<b>$1</b>').replace(/^[ \t]*[-*] (.+)$/gm,'• $1');
+const chatOk=f=>/^https:\/\/claude\.ai\/[A-Za-z0-9/_-]+$/.test(f.chatUrl||'');
+const contPrompt=f=>`Use Former skill. Open my Former form "${f.title||f.id}" (form id ${f.id}). Read the questions and my answers so far, then help me take it from there.`;
+const contUrl=f=>'https://claude.ai/new?q='+encodeURIComponent(contPrompt(f));
+st.dl=null;st.landing=false;st.acct=null;st.reports=null;st.modArm='';st.modErr='';st.acctErr='';st.acctMsg='';st.acctBusy=false;
+const SITE='https://former.kieran-ai.workers.dev';
+const https=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
+const fmt=n=>Number(n||0).toLocaleString();
+const day=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const askPrompt=()=>{const t=(st.topic||'').trim();return t?`I'm writing from my Former page. Use Former skill to send me a form with your open questions about ${t}. Wait for my answers before you continue.`:`I'm writing from my Former page with no task in this chat yet. Use Former skill: first ask me in one line what I want to decide, then send me a form with your open questions about it. Wait for my answers before you continue.`};
+const START='Use Former skill to send me a form with your open questions about this. Wait for my answers before you continue.';
+
+/* header */
+function setHeader(){
+  const f=st.fid&&st.form;
+  hr.innerHTML=`<span id="saved"></span>${f&&!st.submitted?`<button class="btn clay" id="sub" ${st.ansLoaded?'':'disabled'}>Submit</button>`:''}`;
+  if(!f)byId('trk').style.width='0';
+}
+
+/* inbox */
+function renderInbox(){
+  setHeader();
+  const all=st.forms.slice().sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+  const by=t=>all.filter(f=>(f.status||'open')===t);
+  const openN=by('open').length;
+  app.innerHTML=`<div class="inbox${onbEmpty()?' fresh':''}"><section><div class="lede"><h1>${(!st.loaded||onbEmpty())?'Your forms':openN?`${openN} form${openN===1?'':'s'} waiting on you`:'You\'re all caught up'}</h1><p>Questions your agents need answered before they keep building.</p></div>${onbMain()}
+  <div class="seg" role="tablist">${[['open','Waiting'],['answered','Answered'],['archived','Archived']].map(([t,l])=>`<button role="tab" aria-selected="${st.tab===t}" class="${st.tab===t?'on':''}" data-tab="${t}">${l}<b>${by(t).length}</b></button>`).join('')}</div>
+  <input class="srch" id="srch" type="search" placeholder="Search forms, agents, sessions" value="${esc(st.q||'')}" autocomplete="off"><div class="rows" id="rows">${rowsHTML()}</div></section>
+  <aside class="side">${onbSide()}<div class="comp"><h2>New form</h2><p>Paste an agent's questions or describe a form. Claude builds the cards.</p><textarea id="gsrc" placeholder="Paste questions, or add an Apps Script (.gs), JSON, CSV, Markdown or a screenshot of a form…" ${st.busy.gen?'disabled':''}>${esc(st.gsrc)}</textarea>${st.gimgs.length?`<div class="chips">${st.gimgs.map((b,k)=>`<span>${esc(b.name||'image')}<button data-gimg="${k}" aria-label="Remove image">${I.x}</button></span>`).join('')}</div>`:''}<div class="ft"><label class="btn gh">${I.clip}Add file<input type="file" hidden multiple id="gfile" accept=".gs,.js,.ts,.txt,.md,.csv,.tsv,.json,.html,.xml,.yaml,.yml,image/png,image/jpeg,image/webp,image/gif"></label><button class="btn clay" id="gen" ${canBuild()?'':'disabled'}>${st.busy.gen?'Building…':I.spark+'Build form'}</button></div></div>
+  <div class="cta"><h2>Ask from a new chat</h2><p>Say what you need to decide. Claude opens a new chat, sends you a Former form about it, and waits for your answers.</p><textarea class="fld" id="ask-topic" rows="2" placeholder="e.g. the pricing page for my app" style="margin:0 0 10px">${esc(st.topic||'')}</textarea><pre id="ask-prompt">${esc(askPrompt())}</pre><div class="links" style="margin-top:0"><a class="btn clay" id="ask-open" style="text-decoration:none" href="${esc('https://claude.ai/new?q='+encodeURIComponent(askPrompt()))}" target="_blank" rel="noopener">Open in a new chat</a><button class="btn soft" id="cp-start">Copy</button></div><p style="margin:10px 0 0">Already in a chat? Paste this there instead: <code>${esc(START)}</code></p></div>
+  ${planHTML()}
+  ${modHTML()}
+  <details class="ag"><summary>${I.bot}For agents${I.chev}</summary><div class="bd"><p>The Former skill follows this. Agents with artifact tools can also follow it by hand.</p><pre>${esc(PROTOCOL())}</pre><button class="btn soft" id="cp-proto">Copy protocol</button></div></details></aside></div>`;
+}
+
+function rowsHTML(){
+  const q=(st.q||'').toLowerCase().trim();
+  const list=st.forms.filter(f=>(f.status||'open')===st.tab&&(!q||[f.title,f.agent,f.session,f.context].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+  return list.map(f=>{const n=(f.questions||[]).length;return `<a class="row" href="#f-${esc(f.id)}"><span class="dot ${(f.status||'open')==='open'?'open':''}"></span><div class="tx"><h3>${esc(f.title||'Untitled form')}</h3><p>${esc(f.session||f.agent||'Unknown agent')} · ${n} question${n===1?'':'s'}${f.created?' · '+esc(nice(f.created)):''}</p></div>${I.chev}</a>`}).join('')||`<div class="empty">${!st.loaded?'Loading…':q?'No forms match.':st.tab==='open'?'Nothing waiting. Ask from any chat, or paste an agent\'s questions into the box.':'Nothing here yet.'}</div>`}
+/* onboarding: a copy made with Make your own starts with no saved data, so the page writes its own meta/app.
+   Safe to repeat: it only writes when the server confirms the record is missing, and always writes the same value. */
+const META={app:'former',version:2,primary:true};
+async function initMeta(){
+  const db=st.db;if(!db)return;
+  for(let i=0;i<4&&!st.metaOk;i++){
+    try{
+      const s=await db.doc('meta/app').get();
+      if(s.exists)st.metaOk=true;
+      else if(!(s.metadata&&s.metadata.fromCache)){await db.doc('meta/app').set(META);st.metaOk=true}
+    }catch(e){}
+    if(!st.metaOk)await new Promise(r=>setTimeout(r,1500*(i+1)));
+  }
+  if(!st.metaOk)return;
+  try{const o=await db.doc('meta/onboarding').get();if(o.exists&&(o.data()||{}).chats==='done')st.onboard='done'}catch(e){}
+  if(!st.fid)renderInbox();
+}
+const MK='kierandotai/former';
+const onbShow=()=>st.metaOk&&st.onboard!=='done';
+const onbEmpty=()=>onbShow()&&st.loaded&&!(st.forms||[]).length;
+const mkPill=()=>`<button type="button" class="mkpill" data-cpmk="1">${MK}<span>Copy</span></button>`;
+const plugBtn=(k='clay')=>`<a class="btn ${k}" href="https://claude.ai/customize/plugins" target="_blank" rel="noopener">Open Plugins</a>`;
+const ccHTML=()=>`<details class="cc"><summary>Using Claude Code?</summary><code>/plugin marketplace add ${MK}</code><code>/plugin install former@former</code></details>`;
+function onbMain(){
+  if(!onbEmpty())return '';
+  return `<div class="fresh-card"><div><h2>Let Claude send you its questions here</h2><p>Add Former to Claude once. Then, in any chat with open questions, type <b>/</b>, pick Former, and answer here on your phone or desktop.</p><div class="fresh-act">${plugBtn()}${mkPill()}</div><small>In Plugins, choose Add › Add marketplace and paste the name. <button type="button" class="linkish" data-onb="1">I've added it</button></small>${ccHTML()}</div><div class="pho" aria-hidden="true"><b>Which database?</b><div class="pho-o on"><i></i>SQLite</div><div class="pho-o"><i></i>Postgres</div><div class="pho-o pho-go">Submit</div></div></div>`;
+}
+function onbSide(){
+  if(!onbShow()||onbEmpty())return '';
+  return `<div class="cta"><h2>Add Former to your chats</h2><p>One plugin. Then type / in any chat and pick Former.</p><div class="fresh-act">${plugBtn('soft')}${mkPill()}</div><p style="margin:10px 0 0"><button type="button" class="linkish" data-onb="1">I've added it</button></p></div>`;
+}
+async function onbDone(){
+  st.onboard='done';renderInbox();
+  try{await st.db.doc('meta/onboarding').set({chats:'done'})}catch(e){toast('Could not save that, so this card may show again.')}
+}
+function renderLanding(){
+  setHeader();
+  app.innerHTML=`<div class="land"><section><h1>Let your agents ask. You answer.</h1><p class="sub">When Claude has several questions before it can finish something, you get one private form instead of a wall of text. Answer on your phone, and the chat you started picks up where it left off.</p>
+  <div class="go"><span class="fine" style="margin:0">Click <b>Make your own</b> to get your private Former. In Explore it is on this artifact; on the artifact page, use <b>Duplicate</b>.</span></div>
+  <ol class="steps"><li><div><b>Make your own</b><span>Your copy is private to you. Nothing saved here comes with it.</span></div></li><li><div><b>Add Former to your chats</b><span>Your copy walks you through it: one plugin, added once.</span></div></li><li><div><b>Answer anywhere</b><span>In a chat where Claude has questions, type / and pick Former. Answer on phone or desktop; that chat reads your answers.</span></div></li></ol></section>
+  <div class="demo"><article class="q"><div class="qh"><span class="num" style="background:var(--clay);color:#fff">1</span><div><h3>Which database should the prototype use?</h3><p class="why">This decides the hosting setup and how we migrate later.</p></div></div><div class="opts"><button class="opt on" tabindex="-1"><span class="ind">${I.check}</span><span class="ol"><b>SQLite<span class="pick">${I.spark}Agent pick</span></b><small>Zero setup, fine until real traffic.</small></span></button><button class="opt" tabindex="-1"><span class="ind">${I.check}</span><span class="ol"><b>Postgres</b><small>More setup now, no migration later.</small></span></button></div><div class="acts"><span class="btn gh on">${I.spark}Ask Claude</span><span class="btn gh">${I.pen}Note</span></div><div class="chat" style="animation:none"><p class="m user">Will SQLite hold up for a demo with 50 users?</p><p class="m asst">Yes. 50 users is far below where SQLite strains. Pick it now and move to Postgres only if the demo turns into a product.</p></div></article><p class="lbl">Example form</p></div></div>`;
+}
+/* form cards */
+function optsHTML(q){
+  const a=st.A[q.id]||{},ch=a.choice||[],dis=st.submitted?'disabled':'';
+  if(q.type==='scale')return `<div class="scale" role="radiogroup">${range(q.min??1,q.max??5).map(n=>{const on=ch.includes(String(n));return `<button type="button" class="opt${on?' on':''}" data-q="${esc(q.id)}" data-v="${n}" aria-pressed="${on}" ${dis}>${n}</button>`}).join('')}</div>`;
+  if(q.type!=='single'&&q.type!=='multi')return '';
+  return `<div class="opts">${(q.options||[]).map(o=>{const on=ch.includes(o.label);return `<button type="button" class="opt${on?' on':''}" data-q="${esc(q.id)}" data-v="${esc(o.label)}" aria-pressed="${on}" ${dis}><span class="ind${q.type==='multi'?' sq':''}">${I.check}</span><span class="ol"><b>${esc(o.label)}${o.recommended?`<span class="pick">${I.spark}Agent pick</span>`:''}</b>${o.detail?`<small>${esc(o.detail)}</small>`:''}</span></button>`}).join('')}</div>`;
+}
+function filesHTML(q){const a=st.A[q.id]||{};return (a.files||[]).map((f,k)=>`<span class="file">${/^image\//.test(f.type||'')?`<img src="/_blob/${encodeURIComponent(f.id)}" alt="">`:''}<a href="/_blob/${encodeURIComponent(f.id)}">${esc(f.name)}</a>${st.submitted?'':`<button data-rm="${esc(q.id)}" data-k="${k}" aria-label="Remove ${esc(f.name)}">${I.x}</button>`}</span>`).join('')}
+function chatHTML(q){
+  const a=st.A[q.id]||{},msgs=a.chat||[],busy=st.busy[q.id];
+  const body=msgs.length?msgs.map((m,k)=>{const last=k===msgs.length-1;if(m.role==='user')return `<p class="m user">${esc(m.content)}</p>`;const w=last&&busy&&!m.content;return `<p class="m asst${w?' wait':''}"${last&&busy?` id="live-${esc(q.id)}"`:''}>${w?'Thinking':mdx(m.content)}</p>`}).join(''):`<p class="m asst" style="color:var(--mute)">Ask anything about this one. I can see the options, the agent's context and your other answers.</p>`;
+  return body+`<div class="cin"><input id="ci-${esc(q.id)}" data-chat="${esc(q.id)}" placeholder="Ask Claude about this question" enterkeyhint="send" autocomplete="off"><button class="send" data-send="${esc(q.id)}" aria-label="Send" ${busy?'disabled':''}>${I.up}</button></div>`;
+}
+function actsHTML(q){
+  const a=st.A[q.id]||{},n=(a.chat||[]).filter(m=>m.role==='user').length;
+  return `${st.sample?`<button class="btn gh${st.open[q.id]?' on':''}" data-ask="${esc(q.id)}">${I.spark}${st.open[q.id]?'Close chat':n?`Chat (${n})`:'Ask Claude'}</button>`:''}${st.submitted&&!a.note?'':`<button class="btn gh${st.notes[q.id]||a.note?' on':''}" data-note="${esc(q.id)}" ${st.submitted?'disabled':''}>${I.pen}Note</button>`}${st.assets&&!st.submitted?`<label class="btn gh">${I.clip}${st.busy['u'+q.id]?'Uploading…':'Attach'}<input type="file" hidden multiple data-up="${esc(q.id)}"></label>`:''}`;
+}
+function qCard(q){
+  const a=st.A[q.id]||{},id=esc(q.id),dis=st.submitted?'disabled':'';
+  let body=optsHTML(q);
+  if(q.allowOther&&(q.type==='single'||q.type==='multi'))body+=`<input class="fld" data-f="other" data-q="${id}" placeholder="Something else…" value="${esc(a.other||'')}" ${dis}>`;
+  if(q.type==='text')body+=`<textarea class="fld" data-f="text" data-q="${id}" rows="3" placeholder="Your answer…" ${dis}>${esc(a.text||'')}</textarea>`;
+  if(q.type==='file')body+=`<p class="why">Attach a file to answer.</p>`;
+  const showNote=st.notes[q.id]||a.note;
+  return `<article class="q${answered(q)?' done':''}" id="q-${id}" ${visible(q)?'':'hidden'}><div class="qh"><span class="num"></span><div>${q.showIf?'<p class="tag">Follow-up</p>':''}<h3>${esc(q.prompt)}${req(q)?'':' <span class="why" style="font-family:var(--sans);font-size:13px">(optional)</span>'}</h3>${q.why?`<p class="why">${esc(q.why)}</p>`:''}</div></div>
+  ${body}<input class="fld" data-f="note" data-q="${id}" id="n-${id}" placeholder="Note for the agent" value="${esc(a.note||'')}" ${showNote?'':'hidden'} ${dis}>
+  <div class="files" id="fl-${id}">${filesHTML(q)}</div><div class="acts" id="ac-${id}">${actsHTML(q)}</div><div id="ch-${id}">${st.open[q.id]?`<div class="chat">${chatHTML(q)}</div>`:''}</div></article>`;
+}
+function syncCard(qid){
+  const q=qBy(qid),el=byId('q-'+qid);if(!q||!el)return;const ch=(st.A[qid]||{}).choice||[];
+  for(const b of el.querySelectorAll('.opt')){const on=ch.includes(b.dataset.v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  el.classList.toggle('done',answered(q));if(answered(q))el.classList.remove('miss')}
+function syncVis(){let n=0;for(const q of qsOf()){const el=byId('q-'+q.id);if(!el)continue;const v=visible(q);if(v&&el.hidden){el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}else if(!v)el.hidden=true;if(v){n++;el.querySelector('.num').textContent=n}}}
+function updateProg(){const v=visQs(),d=v.filter(answered).length;byId('trk').style.width=(v.length?d/v.length*100:0)+'%'}
+function patchChat(qid){const r=byId('ch-'+qid),q=qBy(qid);if(!r||!q)return;if(!st.open[qid]){r.innerHTML='';return}let c=r.querySelector('.chat');if(!c){r.innerHTML='<div class="chat"></div>';c=r.firstChild}c.innerHTML=chatHTML(q)}
+function patchActs(qid){const e=byId('ac-'+qid);if(e)e.innerHTML=actsHTML(qBy(qid))}
+function patchFiles(qid){const e=byId('fl-'+qid);if(e)e.innerHTML=filesHTML(qBy(qid))}
+function mdOut(){const f=st.form,L=[`# ${f.title||'Untitled form'}`,`Form id: ${f.id} | Agent: ${f.agent||'unknown'} | Answered: ${st.submittedAt||now()}`,''];
+  if(st.summary)L.push('## Summary',st.summary,'');
+  visQs().forEach((q,i)=>{const a=st.A[q.id]||{};L.push(`## ${i+1}. ${q.prompt}`,`Answer: ${ansText(q)||'(skipped)'}`);if(a.note)L.push(`Note: ${a.note}`);if(a.files&&a.files.length)L.push('Files: '+a.files.map(x=>`${x.name} (asset ${x.id})`).join(', '));const last=(a.chat||[]).filter(m=>m.role==='assistant').pop();if(last)L.push(`Discussed with Claude. Last reply: ${last.content.slice(0,500)}`);L.push('')});
+  return L.join('\n')}
+function renderForm(){
+  setHeader();
+  const f=st.form;
+  if(!f){app.innerHTML=`<div class="form fh"><h1>${st.loaded?'Form not found':'Loading…'}</h1><p class="why"><a href="#inbox">Back to all forms</a></p></div>`;return}
+  const n=qsOf().length;
+  const done=st.submitted?`<section class="done-box"><div class="ok">${I.check}</div><h2>Answers sent</h2><p>${chatOk(f)?'Go back to the chat and say "answers are in". It reads them from Former.':'Tell the chat that sent this "answers are in". It reads them from Former.'} For an agent without the connector, copy the handoff.</p>${st.summary?`<div class="sum">${esc(st.summary)}</div>`:''}<div class="row2">${chatOk(f)?`<a class="btn clay" style="text-decoration:none" href="${esc(f.chatUrl)}" target="_blank" rel="noopener">Back to chat</a>`:''}<button class="btn" id="cp-md">Copy handoff</button>${st.sample?`<button class="btn soft" id="sum" ${st.busy.sum?'disabled':''}>${I.spark}${st.busy.sum?'Summarizing…':st.summary?'Redo summary':'Summarize decisions'}</button>`:''}<button class="btn gh" id="reopen">Edit answers</button></div><details><summary>Show handoff Markdown</summary><pre>${esc(mdOut())}</pre></details></section>`:'';
+  app.innerHTML=`<div class="form"><div class="fh"><span class="ag">${I.bot}${esc(f.agent||'Unknown agent')}${f.session?' · '+esc(f.session):''}</span><h1>${esc(f.title||'Untitled form')}</h1><div class="meta"><span>${n} question${n===1?'':'s'}</span>${f.created?`<span>${esc(nice(f.created))}</span>`:''}<button id="arch">${f.status==='archived'?'Restore':'Archive'}</button></div>${f.context?`<p class="ctx">${esc(f.context)}</p>`:''}<div class="links">${chatOk(f)?`<a class="btn soft" href="${esc(f.chatUrl)}" target="_blank" rel="noopener">Back to chat</a>`:''}<a class="btn soft" href="${esc(contUrl(f))}" target="_blank" rel="noopener">${I.spark}Open in a new chat</a><button class="btn gh" id="cp-cont">Copy prompt</button></div><div id="pub"></div></div>
+  ${done}${st.ansErr?`<p class="why">Could not load saved answers: ${esc(st.ansErr)}</p>`:''}<div class="qs" id="qs">${qsOf().map(qCard).join('')}</div>${st.submitted?'':`<div class="foot"><button class="btn clay" id="sub2" ${st.ansLoaded?'':'disabled'}>Submit answers</button></div>`}</div>`;
+  syncVis();updateProg();renderPub();
+}
+/* public link via the Former connector */
+const FORMER='Former';
+function pubErr(e){const c=e&&e.code;return c==='server_not_connected'?'Add the Former connector in Customize › Connectors to get public links.':c==='needs_reauth'?'Reconnect Former in Customize › Connectors.':c==='not_in_manifest'||c==='not_granted'||c==='capability_disabled'?'Former is turned off for this page.':c==='approval_required'?'This needs your approval. Try again and allow it.':c==='selection_required'?'Pick which Former connector to use, then try again.':c==='tool_error'?(e.message||'Former refused that.'):'Former did not answer. Try again in a moment.'}
+function upLinks(a){const u=a&&a.plan==='free'&&a.upgrade;if(!u)return '';const m=https(u.monthly_url),y=https(u.yearly_url);return m||y?`<div class="links">${m?`<a class="btn clay" href="${esc(m)}" target="_blank" rel="noopener">Go Pro · ${esc(u.monthly_price||'monthly')}</a>`:''}${y?`<a class="btn soft" href="${esc(y)}" target="_blank" rel="noopener">${esc(u.yearly_price||'Yearly')}</a>`:''}</div>`:''}
+function planHTML(){
+  if(!st.mcp)return '<div id="plan" hidden></div>';
+  const a=st.acct,c=st.acctErr;
+  if(!a){
+    if(st.acctBusy)return `<div class="cta plan" id="plan"><h2>Public forms</h2><p style="margin:0">Checking your plan…</p></div>`;
+    const intro=!c||c==='server_not_connected';
+    return `<div class="cta plan" id="plan"><h2>Share a form with anyone</h2><p>${intro?'A public link lets people without Claude answer a form. It runs on the Former connector: one public form and 100 answers a month are free.':esc(pubErr({code:c,message:st.acctMsg}))}</p><div class="links" style="margin-top:0">${intro?`<a class="btn clay" href="${SITE}/start" target="_blank" rel="noopener">Get a free key</a>`:''}<button class="btn soft" id="plan-check">${intro?'I have a key':'Check again'}</button></div>${c==='server_not_connected'?`<p style="margin:10px 0 0">No Former connector yet. In Customize › Connectors add a custom connector named <b>Former</b> with the URL <code>${SITE}/mcp</code>, and your key as the Authorization: Bearer request header.</p>`:''}</div>`}
+  const u=a.usage||{},L=a.limits||{},cap=L.responses_per_month,used=u.responses||0,pct=cap?Math.min(100,Math.round(used/cap*100)):0,up=a.upgrade||{};
+  return `<div class="cta plan" id="plan"><h2>Public forms<span class="badge">${esc(a.plan_name||a.plan)}</span></h2>
+  <div class="bar"><span>Answers this month</span><span>${fmt(used)}${cap?' of '+fmt(cap):''}</span><i><b style="width:${pct}%"></b></i></div>
+  <div class="bar"><span>Open public forms</span><span>${fmt(u.open_forms)}${L.open_forms?' of '+fmt(L.open_forms):''}</span></div>
+  ${L.csv_exports_per_month?`<div class="bar"><span>CSV exports this month</span><span>${fmt(u.csv_exports)} of ${fmt(L.csv_exports_per_month)}</span></div>`:''}
+  ${cap&&used>=cap?`<p style="margin:12px 0 0;color:var(--clayInk)">This month's answers are used up, so your public forms are paused until next month.</p>`:''}
+  ${a.plan==='free'?`<p style="margin:12px 0 0">${esc(up.includes||'Pro has unlimited public forms and CSV export')}. Your key and forms carry over.</p>${upLinks(a)}`:https(a.manage_url)?`<div class="links"><a class="btn soft" href="${esc(a.manage_url)}" target="_blank" rel="noopener">Manage subscription</a></div>`:''}</div>`}
+function paintPlan(){const e=byId('plan');if(e)e.outerHTML=planHTML()}
+function modHTML(){const a=st.acct;if(!a||!a.admin)return '<div id="mod" hidden></div>';const R=st.reports;
+  return `<div class="cta" id="mod"><h2>Reports${R&&R.length?`<span class="badge">${R.length}</span>`:''}</h2>${!R?'<p style="margin:0">Loading…</p>':!R.length?'<p style="margin:0">No open reports on public forms.</p>':R.map(r=>{const k=r.public_id,n=r.open_reports_on_form;return `<div class="rep"><b>${esc(r.title||k)}</b><p>${esc(r.reason)}${r.details?' · '+esc(r.details):''}</p><p>${n>1?fmt(n)+' reports · ':''}${esc(day(r.created))} · form is ${esc(r.form_status||'gone')} · ${esc(r.account_plan||'no')} account${https(r.public_url)?` · <a href="${esc(r.public_url)}" target="_blank" rel="noopener">Open</a>`:''}</p><div class="links"><button class="btn soft" data-mod="remove" data-pid="${esc(k)}">${st.modArm===k+':remove'?'Confirm take down':'Take down'}</button><button class="btn soft" data-mod="ban" data-pid="${esc(k)}">${st.modArm===k+':ban'?'Confirm: form and account':'Take down + account'}</button><button class="btn gh" data-mod="dismiss" data-pid="${esc(k)}">Dismiss</button></div></div>`}).join('')}${st.modErr?`<p style="margin:10px 0 0">${esc(st.modErr)}</p>`:''}</div>`}
+function paintMod(){const e=byId('mod');if(e)e.outerHTML=modHTML()}
+async function loadReports(){
+  if(!st.mcp||!st.acct||!st.acct.admin)return;
+  try{const p=(await st.mcp.callTool(FORMER,'list_reports',{})).payload||{},seen=new Set();st.reports=(p.reports||[]).filter(r=>!seen.has(r.public_id)&&seen.add(r.public_id));st.modErr=''}
+  catch(e){st.reports=st.reports||[];st.modErr=pubErr(e)}
+  paintMod()}
+async function moderate(pid,act){
+  const key=pid+':'+act;if(act!=='dismiss'&&st.modArm!==key){st.modArm=key;paintMod();return}
+  st.modArm='';
+  try{await st.mcp.callTool(FORMER,'moderate_form',{public_id:pid,action:act==='dismiss'?'dismiss':'remove',ban_account:act==='ban'});toast(act==='dismiss'?'Report dismissed':act==='ban'?'Form taken down, account switched off':'Form taken down')}
+  catch(e){st.modErr=pubErr(e)}
+  loadReports()}
+async function loadAcct(){
+  if(!st.mcp||st.acctBusy)return;st.acctBusy=true;st.acctErr='';paintPlan();
+  try{st.acct=(await st.mcp.callTool(FORMER,'get_account',{})).payload||null;try{localStorage.setItem('former-key','1')}catch(e){}}
+  catch(e){st.acct=null;st.acctErr=(e&&e.code)||'failed';st.acctMsg=(e&&e.message)||''}
+  st.acctBusy=false;paintPlan();paintMod();renderPub();if(st.acct&&st.acct.admin)loadReports()}
+function renderPub(){
+  const box=byId('pub'),f=st.form;if(!box||!f)return;
+  const p=f.public,P=st.pub||{},note=`${P.err?`<p>${esc(P.err)}</p>`:''}${P.limit?upLinks(st.acct):''}`;
+  if(!st.mcp){box.innerHTML='';return}
+  if(!p){box.innerHTML=`<section class="pub"><h2>Public link</h2><p>Let people without Claude answer this form. Uses your Former connector.</p><div class="links"><button class="btn soft" id="pub-make" ${P.busy?'disabled':''}>${P.busy?'Publishing…':'Get a public link'}</button></div>${note}</section>`;return}
+  const url=https(p.url);const d=P.data;
+  let body='';
+  if(d){const S=d.questions||{},M=d.month||{};body=`<p>${fmt(d.total)} response${d.total===1?'':'s'}${d.status==='closed'?' · closed':''}${d.last?' · latest '+esc(day(d.last)):''}</p>${d.paused?`<p style="color:var(--clayInk)">This month's ${fmt(M.limit)} answers are used up, so this form is paused until next month.</p>${upLinks(st.acct)}`:''}<div class="tally">${(d.form.questions||[]).map(q=>{const s=S[q.id];if(!s||!s.answered)return '';const n=s.answered,hd=`<h3>${esc(q.prompt)}<small>${fmt(n)} answered</small></h3>`;
+    if(q.type==='text'){return `<div>${hd}<ul class="texts">${(s.texts||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${n>(s.texts||[]).length?`<p class="fine" style="margin-top:6px">Showing the latest ${(s.texts||[]).length}.${st.dl?' Download the CSV for all of them.':''}</p>`:''}</div>`}
+    const opts=q.type==='scale'?Array.from({length:q.max-q.min+1},(_,i)=>String(q.min+i)):(q.options||[]).map(o=>o.label);
+    return `<div>${hd}${opts.map(l=>{const c=(s.counts||{})[l]||0;return `<div class="bar"><span>${esc(l)}</span><span>${fmt(c)}</span><i><b style="width:${n?Math.round(c/n*100):0}%"></b></i></div>`}).join('')}${(s.others||[]).length?`<ul class="texts">${s.others.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`}
+  box.innerHTML=`<section class="pub"><h2>Public link</h2><p>Anyone with the link can answer. Responses go to your Former account.</p>${url?`<a class="url" href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`:''}<div class="links"><button class="btn soft" id="pub-copy">Copy link</button><button class="btn soft" id="pub-sync" ${P.busy?'disabled':''}>${P.busy==='sync'?'Loading…':d?'Refresh responses':'See responses'}</button>${st.dl?`<button class="btn soft" id="pub-csv" ${P.busy?'disabled':''}>${P.busy==='csv'?'Preparing…':'Download CSV'}</button>`:''}<button class="btn gh" id="pub-update" ${P.busy?'disabled':''}>${P.busy==='upd'?'Updating…':'Update questions'}</button><button class="btn gh" id="pub-toggle" ${P.busy?'disabled':''}>${d&&d.status==='closed'?'Reopen':'Close'}</button></div>${note}${body}</section>`;
+}
+async function pubCall(kind,tool,input){st.pub={...(st.pub||{}),busy:kind,err:'',limit:false};renderPub();
+  try{const r=await st.mcp.callTool(FORMER,tool,input);st.pub.busy=false;return r.payload}catch(e){const err=pubErr(e),limit=/upgrade to Pro/i.test(err);st.pub={...st.pub,busy:false,err:limit?err.replace(/:\s*https:\S+$/,'.'):err,limit};renderPub();if(limit&&!st.acct)loadAcct();throw e}}
+const pubForm=()=>({title:st.form.title,context:st.form.context||'',questions:qsOf()});
+async function pubMake(kind='make'){
+  const fid=st.fid,p=await pubCall(kind==='make'?true:'upd','publish_form',{form:pubForm(),ext_id:fid});
+  if(!p||!p.public_id){st.pub.err='Former did not return a link.';renderPub();return}
+  st.form={...st.form,public:{id:p.public_id,url:p.public_url}};
+  try{await st.db.doc('forms/'+fid).update({public:{id:p.public_id,url:p.public_url}})}catch(e){toast('Link made but not saved here: '+(e.message||e))}
+  if(kind!=='make')toast('Public form updated');renderPub();loadAcct()}
+async function pubSync(){const p=await pubCall('sync','get_summary',{public_id:st.form.public.id});st.pub.data=p;renderPub()}
+async function pubToggle(){const closed=st.pub&&st.pub.data&&st.pub.data.status==='closed';await pubCall(true,'set_form_status',{public_id:st.form.public.id,status:closed?'open':'closed'});await pubSync().catch(()=>{});toast(closed?'Reopened':'Closed');loadAcct()}
+async function pubCsv(){
+  if(!st.dl||!st.form||!st.form.public)return;
+  const f=st.form,pid=f.public.id;st.pub={...(st.pub||{}),busy:'csv',err:'',limit:false};renderPub();
+  try{await st.mcp.callTool(FORMER,'start_export',{public_id:pid});let after=0,def=null;const rows=[];
+    for(let k=0;k<200;k++){const r=(await st.mcp.callTool(FORMER,'get_responses',{public_id:pid,after_id:after,limit:1000})).payload;def=r.form;rows.push(...r.responses);if(r.responses.length<1000||st.fid!==f.id)break;after=r.next_after_id}
+    const qs=(def&&def.questions)||[];
+    const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+    const val=a=>a?[...(a.choice||[]),a.other?'Other: '+a.other:'',a.text||''].filter(Boolean).join('; '):'';
+    const lines=[['Response','Submitted (UTC)',...qs.map(q=>q.prompt)].map(cell).join(',')];
+    for(const r of rows)lines.push([r.id,r.created,...qs.map(q=>val((r.answers||{})[q.id]))].map(cell).join(','));
+    const name=(String(f.title||f.id).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'form')+'-responses.csv';
+    await st.dl.save({filename:name,data:new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'})});
+    st.pub={...st.pub,busy:false};toast(`Saved ${fmt(rows.length)} response${rows.length===1?'':'s'}`)}
+  catch(e){const err=e&&e.code==='declined'?'Download cancelled.':pubErr(e),limit=/upgrade to Pro/i.test(err);st.pub={...st.pub,busy:false,err:limit?err.replace(/:\s*https:\S+$/,'.'):err,limit}}
+  renderPub();loadAcct()}
+function animateIn(){let k=0;for(const el of document.querySelectorAll('.q:not([hidden])')){el.style.animationDelay=Math.min(k++*45,300)+'ms';el.classList.add('in')}}
+
+/* data */
+let saveT=null,saving=false,dirty=false;
+function save(){clearTimeout(saveT);setSaved('Saving…');saveT=setTimeout(saveNow,700)}
+async function saveNow(){clearTimeout(saveT);if(!st.ansLoaded||!st.fid||!st.db)return;if(saving){dirty=true;return}saving=true;
+  try{await st.db.doc('answers/'+st.fid).set({formId:st.fid,answers:JSON.parse(JSON.stringify(st.A)),submitted:st.submitted,submittedAt:st.submittedAt,summary:st.summary,updated:now()});setSaved('Saved')}
+  catch(e){setSaved('Not saved');toast('Not saved: '+(e.message||e.code||e))}
+  saving=false;if(dirty){dirty=false;saveNow()}}
+async function openForm(id){
+  Object.assign(st,{pub:{},fid:id,A:{},submitted:false,submittedAt:'',summary:'',ansLoaded:false,ansErr:'',open:{},notes:{},miss:new Set()});
+  st.form=st.forms.find(f=>f.id===id)||null;renderForm();window.scrollTo(0,0);
+  try{let s=await st.db.doc('answers/'+id).get();
+    if(!s.exists&&s.metadata&&s.metadata.fromCache){await new Promise(r=>setTimeout(r,1500));s=await st.db.doc('answers/'+id).get()}
+    if(st.fid!==id)return;
+    if(s.exists){const d=s.data();st.A=JSON.parse(JSON.stringify(d.answers||{}));st.submitted=!!d.submitted;st.submittedAt=d.submittedAt||'';st.summary=d.summary||''}
+    st.ansLoaded=true}catch(e){st.ansErr=String(e.message||e.code||e)}
+  if(st.fid===id){renderForm();animateIn()}}
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('f-')){const id=h.slice(2);if(st.fid!==id){if(st.db)openForm(id)}else if(!st.form){st.form=st.forms.find(f=>f.id===id)||null;if(st.form){renderForm();animateIn()}}}
+  else if(st.fid===null&&byId('rows')&&document.activeElement&&['gsrc','srch','ask-topic'].includes(document.activeElement.id)){byId('rows').innerHTML=rowsHTML()}
+  else{st.fid=null;st.form=null;renderInbox()}}
+const norm=v=>{const qs=(Array.isArray(v?.questions)?v.questions:[]).slice(0,80).map((q,i)=>{const options=(Array.isArray(q.options)?q.options:[]).map(o=>typeof o==='string'?{label:o}:{label:String(o.label??''),detail:o.detail?String(o.detail):'',recommended:!!o.recommended}).filter(o=>o.label);
+  let type=['single','multi','text','scale','file'].includes(q.type)?q.type:(options.length?'single':'text');if((type==='single'||type==='multi')&&!options.length)type='text';
+  const out={id:String(q.id||'q'+(i+1)).replace(/[^A-Za-z0-9_-]/g,'')||'q'+(i+1),type,prompt:String(q.prompt||'Untitled question'),why:q.why?String(q.why):'',options,allowOther:!!q.allowOther,required:q.required!==false};
+  if(type==='scale'){out.min=Number(q.min)||1;out.max=Number(q.max)||5}
+  if(q.showIf&&q.showIf.q)out.showIf={q:String(q.showIf.q),in:(q.showIf.in||[]).map(String)};return out});
+  return {title:String(v?.title||'Untitled form'),agent:String(v?.agent||'Pasted script'),context:String(v?.context||''),questions:qs}};
+
+/* actions */
+async function build(){
+  const src=(st.gsrc||'').trim();if(!canBuild())return;st.busy.gen=true;renderInbox();
+  try{const v=await st.sample.json(`Turn the source into a form of questions for me to answer. The source is usually an AI agent's list of design-decision questions, sometimes my own description of a form. Keep the agent's wording and options. Mark an option recommended only if the source recommends it. Put the agent's reasoning for a question in "why". Add showIf only when a question clearly depends on an earlier answer. Use type "text" for open questions.
+Return JSON only, this shape:
+{"title":string,"agent":string,"context":string,"questions":[{"id":"q1","type":"single"|"multi"|"text"|"scale","prompt":string,"why":string,"options":[{"label":string,"detail":string,"recommended":boolean}],"allowOther":boolean,"required":boolean,"showIf":{"q":"q1","in":[string]}}]}
+
+Source (a pasted script, a Google Apps Script that builds a Google Form, a data file, or screenshots of a form):
+${src||'(see the attached images)'}`,st.gimgs.length?{modelTier:'default',images:st.gimgs}:{modelTier:'default'});
+    const f=norm(v);if(!f.questions.length)throw new Error('no questions found');
+    const id='f'+Date.now().toString(36);await st.db.doc('forms/'+id).set({...f,id,status:'open',created:now()});st.gsrc='';st.gimgs=[];st.busy.gen=false;location.hash='f-'+id;return}
+  catch(e){toast(e.code==='not_granted'?'Claude access was declined for this page':'Could not build the form: '+(e.message||e.code||e))}
+  st.busy.gen=false;renderInbox()}
+async function sendChat(qid){
+  const inp=byId('ci-'+qid),text=(inp?.value||'').trim();if(!text||st.busy[qid]||!st.sample)return;
+  const q=qBy(qid),a=A(qid);a.chat=a.chat||[];
+  const opts=(q.options||[]).map(o=>`- ${o.label}${o.recommended?' (agent recommends)':''}${o.detail?': '+o.detail:''}`).join('\n');
+  const others=visQs().filter(x=>x.id!==qid&&ansText(x)).map(x=>`- ${x.prompt}: ${ansText(x)}`).join('\n');
+  const pre=`An AI agent sent me a form of design-decision questions. Help me answer one of them. Be direct and terse. Give a recommendation and the main tradeoff. No filler, no em dashes.
+
+Form: ${st.form.title}
+Agent: ${st.form.agent||'unknown'}
+Agent context: ${st.form.context||'none'}
+
+Question: ${q.prompt}
+${q.why?'Why the agent asks: '+q.why+'\n':''}${opts?'Options:\n'+opts+'\n':''}My current answer: ${ansText(q)||'none yet'}
+My other answers so far:
+${others||'none'}`;
+  a.chat.push({role:'user',content:text});
+  const msgs=a.chat.map((m,k)=>k===0?{role:'user',content:pre+'\n\nMy question: '+m.content}:m);
+  a.chat.push({role:'assistant',content:''});st.busy[qid]=true;patchChat(qid);patchActs(qid);
+  try{const r=await st.sample(msgs,{cache:false,onText:({text})=>{a.chat[a.chat.length-1].content=text;const e=byId('live-'+qid);if(e&&text&&text!=='Thinking...'){e.classList.remove('wait');e.innerHTML=mdx(text)}}});a.chat[a.chat.length-1].content=r.text||'(no answer)'}
+  catch(e){a.chat[a.chat.length-1].content=e.code==='rate_limited'?'Rate limited. Try again in a minute.':e.code==='not_granted'?'Claude access was declined for this page.':'Claude could not answer: '+(e.message||e.code||e)}
+  st.busy[qid]=false;save();patchChat(qid);patchActs(qid);byId('ci-'+qid)?.focus({preventScroll:true})}
+async function upload(qid,files){
+  const a=A(qid);a.files=a.files||[];st.busy['u'+qid]=true;patchActs(qid);
+  for(const f of files){try{const r=await st.assets.upload(f);a.files.push({id:r.id,name:f.name,type:r.contentType||f.type})}catch(e){toast('Upload failed: '+f.name)}}
+  st.busy['u'+qid]=false;save();patchActs(qid);patchFiles(qid);syncCard(qid);updateProg()}
+async function submit(){
+  const vis=visQs(),miss=vis.filter(q=>req(q)&&!answered(q));
+  if(miss.length){for(const q of miss)byId('q-'+q.id)?.classList.add('miss');byId('q-'+miss[0].id)?.scrollIntoView({behavior:'smooth',block:'center'});toast(`${miss.length} question${miss.length===1?'':'s'} still need an answer`);return}
+  for(const q of qsOf())if(!vis.includes(q))delete st.A[q.id];
+  st.submitted=true;st.submittedAt=now();await saveNow();
+  try{await st.db.doc('forms/'+st.fid).update({status:'answered',answeredAt:st.submittedAt})}catch(e){}
+  renderForm();window.scrollTo({top:0,behavior:'smooth'})}
+async function summarize(){
+  st.busy.sum=true;renderForm();const old=st.summary;st.summary='';const m=mdOut();st.summary=old;
+  try{const r=await st.sample(`Summarize these answers to an agent's design-decision form as a brief the agent can act on. Three short sections: Decisions (one line each), Constraints and notes, Open questions. Terse, no preamble, no em dashes.\n\n${m}`,{modelTier:'default'});st.summary=(r.text||'').trim();save()}
+  catch(e){toast('Summary failed: '+(e.message||e.code||e))}
+  st.busy.sum=false;renderForm()}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){toast('Copy was blocked. Select the text and copy it.')}}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){st.tab=t.dataset.tab;renderInbox();return}
+  if(t.id==='gen')return build();
+  if(t.id==='cp-proto')return copy(PROTOCOL());
+  if(t.id==='cp-start')return copy(askPrompt());
+  if(t.dataset.onb)return onbDone();if(t.dataset.cpmk)return copy(MK);
+  if(t.id==='cp-cont')return copy(contPrompt(st.form));
+  if(t.id==='pub-make')return pubMake('make').catch(()=>{});
+  if(t.id==='pub-update')return pubMake('upd').catch(()=>{});
+  if(t.id==='pub-sync')return pubSync().catch(()=>{});
+  if(t.id==='pub-toggle')return pubToggle().catch(()=>{});
+  if(t.id==='pub-csv')return pubCsv();
+  if(t.id==='plan-check')return loadAcct();
+  if(t.dataset.mod)return moderate(t.dataset.pid,t.dataset.mod);
+  if(t.id==='pub-copy')return copy(st.form.public.url);
+  if(t.dataset.gimg){st.gimgs.splice(+t.dataset.gimg,1);renderInbox();return}
+  if(t.id==='sub'||t.id==='sub2')return submit();
+  if(t.id==='cp-md')return copy(mdOut());
+  if(t.id==='sum')return summarize();
+  if(t.id==='reopen'){st.submitted=false;save();st.db.doc('forms/'+st.fid).update({status:'open'}).catch(()=>{});renderForm();return}
+  if(t.id==='arch'){const s=st.form.status==='archived'?(st.submitted?'answered':'open'):'archived';st.form={...st.form,status:s};st.db.doc('forms/'+st.fid).update({status:s}).then(()=>toast(s==='archived'?'Archived':'Restored')).catch(err=>toast('Not changed: '+(err.message||err)));renderForm();return}
+  if(t.dataset.ask){const q=t.dataset.ask;st.open[q]=!st.open[q];patchChat(q);patchActs(q);if(st.open[q])byId('ci-'+q)?.focus({preventScroll:true});return}
+  if(t.dataset.note){const q=t.dataset.note;st.notes[q]=!st.notes[q];const n=byId('n-'+q);if(n){n.hidden=!st.notes[q]&&!(st.A[q]||{}).note;if(!n.hidden)n.focus()}patchActs(q);return}
+  if(t.dataset.send)return sendChat(t.dataset.send);
+  if(t.dataset.rm){const q=t.dataset.rm;A(q).files.splice(+t.dataset.k,1);save();patchFiles(q);syncCard(q);updateProg();return}
+  if(t.classList.contains('opt')){
+    const q=qBy(t.dataset.q),v=t.dataset.v,a=A(q.id);let c=a.choice||[];
+    if(q.type==='multi')c=c.includes(v)?c.filter(x=>x!==v):[...c,v];else c=c[0]===v?[]:[v];
+    a.choice=c;save();syncCard(q.id);syncVis();updateProg()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='gsrc'){st.gsrc=t.value;const g=byId('gen');if(g)g.disabled=!canBuild();return}
+  if(t.id==='ask-topic'){st.topic=t.value;const p=askPrompt();byId('ask-prompt').textContent=p;byId('ask-open').href='https://claude.ai/new?q='+encodeURIComponent(p);return}
+  if(t.id==='srch'){st.q=t.value;byId('rows').innerHTML=rowsHTML();return}
+  if(t.dataset.f&&t.dataset.q){A(t.dataset.q)[t.dataset.f]=t.value;save();syncCard(t.dataset.q);updateProg()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.chat){e.preventDefault();sendChat(e.target.dataset.chat)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.up&&t.files.length&&st.assets)upload(t.dataset.up,[...t.files]);if(t.id==='gfile'&&t.files.length)addSrc([...t.files])});
+async function addSrc(files){
+  let lim=null;try{lim=st.sample&&st.sample.limits?await st.sample.limits():null}catch(e){}
+  for(const f of files){
+    if(/^image\//.test(f.type)){if(lim&&lim.images===false){toast('Images are not available here');continue}if(st.gimgs.length>=4){toast('Up to 4 images');continue}st.gimgs.push(f);continue}
+    if(f.size>400000){toast(f.name+' is too large');continue}
+    try{const t=(await f.text()).slice(0,60000);st.gsrc=(st.gsrc.trim()?st.gsrc.trim()+'\n\n':'')+`File: ${f.name}\n${t}`}catch(e){toast('Could not read '+f.name)}}
+  renderInbox()}
+window.addEventListener('hashchange',route);
+
+async function boot(){
+  const C=window.claude;
+  if(!C||!C.use){app.innerHTML='<p style="color:var(--mute);max-width:720px;margin:0 auto">Open this page in Claude to load your forms.</p>';return}
+  const slow=setTimeout(()=>toast('Still connecting. Make sure you are signed in to Claude.'),10000);
+  C.use('sample').then(s=>{st.sample=s||null;if(st.fid){for(const q of qsOf())patchActs(q.id)}else renderInbox()}).catch(()=>{});
+  C.use('assets').then(a=>{st.assets=a||null;if(st.fid)for(const q of qsOf())patchActs(q.id)}).catch(()=>{});
+  C.use('downloads').then(d=>{st.dl=d||null;if(st.landing)renderLanding();else if(!st.fid&&st.db)renderInbox()}).catch(()=>{});
+  const user=await C.use('user').catch(()=>null);
+  const mine=user?!!(await Promise.resolve(user.canEdit()).catch(()=>false)):false;
+  const db=mine?await C.use('db').catch(()=>null):null;clearTimeout(slow);
+  if(!db){st.landing=true;renderLanding();return}
+  st.db=db;initMeta();
+  C.use('mcp').then(m=>{st.mcp=m||null;paintPlan();renderPub();let had=false;try{had=localStorage.getItem('former-key')==='1'}catch(e){}if(st.mcp&&had)loadAcct()}).catch(()=>{});
+  db.collection('forms').onSnapshot(snap=>{st.forms=snap.docs.map(d=>{const v=d.data()||{};return {...v,id:v.id||d.id}});st.loaded=true;route()},err=>toast('Could not load forms: '+(err.message||err.code||err)));
+  route();
+}
+renderInbox();boot();
+}
+</script>
+</body>
+</html>

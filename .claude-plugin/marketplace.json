@@ -1,0 +1,11 @@
+{
+  "name": "former",
+  "owner": { "name": "Kieran Sweeney", "email": "kieran@kierans.net" },
+  "plugins": [
+    {
+      "name": "former",
+      "source": "./plugins/former",
+      "description": "Claude sends you its open questions as one private form in your Former page. You answer on phone or desktop, and the chat you started picks up your answers."
+    }
+  ]
+}

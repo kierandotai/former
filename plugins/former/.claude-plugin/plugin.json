@@ -1,0 +1,8 @@
+{
+  "name": "former",
+  "displayName": "Former",
+  "version": "0.1.0",
+  "description": "Claude sends you its open questions as one private form in your Former page. You answer on phone or desktop, and the chat you started picks up your answers.",
+  "author": { "name": "Kieran Sweeney", "email": "kieran@kierans.net" },
+  "keywords": ["forms", "decisions", "questions", "artifacts"]
+}
